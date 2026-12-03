@@ -1,0 +1,63 @@
+# Case study: Kimi K3.1-Pro last-slot near-tie
+
+**Status:** measured eight-layer pilot; **TF-2 fails as written**. Production remains blocked.
+
+## Scope and provenance
+
+- **Measured:** official Kimi K3.1-Pro MXFP4 revision `6d0a0202956796543364d666ab19c6ad1a494ee1`.
+- **Measured:** 8 of 93 layers, one frozen 65,536-token corpus, one integrated pilot run across eight Sparks. A truncated-model result does not predict full-model behavior in either direction.
+- **Measured:** the pilot uses one engine-owned Colibri Segment layer per Spark. “Segment” is Colibri's adapter for executing a contiguous layer range with engine-owned state. The matching reference uses the same Colibri source tree with routed experts forced to CPU. The source-tree revision was not recorded and is an evidence gap.
+- **Measured:** reference logits SHA-256 `a708b00c192cb696c02030d64b771a3e0d591145b547fb3bb3c07d6c2428b4db`. Other raw receipts are held privately; corpus provenance is not published.
+- **Open:** full-65K pilot self-determinism. A separate 1K pilot repeat was byte-identical, but that is not a 65K repeat.
+
+The frozen TF-2 fallback was approved on December 1, 2026. Top-1 agreement must be ≥99.9%; every disagreement must have reference top-2 margin <0.01 logit units; teacher-forced target-token |Δlogprob| mean must be ≤0.005 and maximum ≤0.05 nats; KL(reference ‖ pilot) mean must be ≤1e-4 and p99.9 ≤0.01 nats; absolute relative perplexity delta must be ≤0.001.
+
+## Measured result
+
+| Metric | Measured | Original TF-2 bound | Result |
+|---|---:|---:|---|
+| Top-1 agreement | 0.9986877441 | ≥0.999 | **Fail** |
+| Disagreements | 86 | — | — |
+| Maximum reference margin at disagreement | 0.2120466 | every disagreement <0.01 | **Fail** |
+| Mean absolute Δlogprob | 0.0007054322 | ≤0.005 | Pass |
+| Maximum absolute Δlogprob | 0.4203434 | ≤0.05 | **Fail** |
+| Mean KL(reference ‖ pilot) | 1.5073175e-5 | ≤1e-4 | Pass |
+| KL p99.9 | 0.004050474 | ≤0.01 | Pass |
+| Relative perplexity delta | 3.6716461e-5 | absolute value ≤0.001 | Pass |
+
+The failure is real even though KL and perplexity pass.
+
+## Localization at position 18383
+
+**Measured:** a bounded full-prefix diagnostic exactly reproduced the disagreement with the largest reference top-2 margin:
+
+- Δlogprob `0.0919351578`, KL `0.0068949959`, reference top-2 margin `0.2120466232`.
+- Layers are zero-indexed. Layer 0 is dense and has no routed-expert selection. Layers 1–6 selected exactly the same 16 expert IDs as the reference.
+- Layer 7 matched the first 15 experts and changed only slot 16: **755 → 860**. Reference expert 755 was rank 16; expert 860 was rank 17, the first excluded expert.
+- The layer-7 input tensor (the output of zero-indexed layer 6) differed by max_abs `0.0001470298`, rel_l2 `0.0001295406`, cosine `0.9999998808`.
+- Layer-7 output difference after the swap: rel_l2 `0.06352656`.
+
+**Derived:** adjusted reference scores from the captured post-attention router input and official gate tensors:
+
+| Expert | Raw logit | Sigmoid | Correction bias |
+|---|---:|---:|---:|
+| 755 | -0.8854801 | 0.29204345 | -0.02825992 |
+| 860 | -1.0026689 | 0.26841700 | -0.00466554 |
+
+The adjusted gap, `sigmoid(755)+bias(755) − sigmoid(860)−bias(860)`, was approximately **`3.207e-5`** in favor of 755. This is a post-sigmoid score gap, not a hidden-space distance.
+
+## Interpretation and open items
+
+The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
+
+**Open:**
+
+- The candidate's own adjusted 755/860 scores and the forced-reference-route control.
+- The source of the layer-7 input drift.
+- The other 85 top-1 disagreements.
+- The separate, unlocalized maximum |Δlogprob| position with magnitude 0.4203434. Position 18383 is worst by reference margin, **not** by |Δlogprob|.
+- Full-model, generation, tool-call and cross-host behavior.
+
+Any route-margin-aware quality contract must be prospective and must retain end-to-end quality bounds. It cannot retroactively convert this run into a pass.
+
+Public current-state article: [Kimi-K3.1-Pro exact pod plan](https://al-engr.com/kimi-k31-exact-pod-plan.html).
