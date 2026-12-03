@@ -86,6 +86,8 @@ The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Ker
 
 **4K multi-boundary rung:** the per-token reference passes the original TF-2 thresholds against the unchanged pilot: top-1 `0.99951171875`, two disagreements with maximum margin `0.0007781982`, mean |Δlogprob| `0.000286953`, maximum `0.001407623`, mean KL `8.63e-8`, p99.9 `4.54e-6`. The 65K per-token reference is running; the original by_step 65K failure remains on record.
 
+**65K per-token result:** TF-2 still fails. Top-1 is `0.999130249` with 57 disagreements; maximum disagreement margin is `0.1797767`; mean |Δlogprob| is `0.000403924` and maximum `0.2319374`; mean KL `4.0876e-6`, p99.9 `0.00123409`, relative perplexity delta `5.078e-5`. This improves on the by_step comparison but fails disagreement margins and maximum |Δlogprob|. No waiver.
+
 ## Interpretation and open items
 
 The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
