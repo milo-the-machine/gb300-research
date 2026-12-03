@@ -82,6 +82,8 @@ The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Ker
 
 **Measured five-tap result:** the three-layer reference hidden is byte-identical to the eight-layer reference hidden. With exact forced input, attention output differs by abs `0.000244616` / rel `0.000109708`; nrm_mlp by abs `0.000226822` / rel `3.626e-5`; MoE output by abs `5.492e-5` / rel `5.752e-5`; final hidden by abs `0.000252695` / rel `6.8055e-5`. **Attention output is the first divergent operation.** MoE receives an already-different input. Kernel versus carried KDA state remains unresolved.
 
+**Root cause:** the state transplant is byte-identical and CPU/GPU dense is ruled out. Disabling the reference's KDA `by_step` optimization makes it match the pilot: attention rel `4.58e-7`, nrm_mlp rel `2.00e-7`, MoE output rel `4.54e-7`. The normal by_step reference differs at attention rel `0.000109698`. **The KDA by_step optimization is the divergence.** A 65K per-token reference rerun is under review.
+
 ## Interpretation and open items
 
 The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
