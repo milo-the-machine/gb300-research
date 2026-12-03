@@ -46,14 +46,24 @@ The failure is real even though KL and perplexity pass.
 
 The adjusted gap, `sigmoid(755)+bias(755) − sigmoid(860)−bias(860)`, was approximately **`3.207e-5`** in favor of 755. This is a post-sigmoid score gap, not a hidden-space distance.
 
+## Forced-route control result
+
+**Measured:** the 18K forced-route control completed.
+
+- Pilot adjusted scores were 755 `0.263735473` and 860 `0.263737768`, a `-2.295e-6` opposite-sign gap. This passes the frozen score control.
+- Forcing the reference route reduced layer-7 output rel_l2 from `0.06352656` to `0.00033220`, about 191×. Final top-1 matches and |Δlogprob| is `0.00055695`.
+- The formal hidden-state control still **fails as written**: max_abs `0.00055401` exceeds 0.0005 and rel_l2 `0.00033220` exceeds 0.00025. Thresholds were not relaxed.
+- A separate 16-token instrumentation-on/off pair was byte-identical.
+
+The route flip explains most of the amplification, but the residual is unexplained. A per-layer drift profile is the next control; the 65K rerun and generation remain held.
+
 ## Interpretation and open items
 
 The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
 
 **Open:**
 
-- The candidate's own adjusted 755/860 scores and the forced-reference-route control.
-- The source of the layer-7 input drift.
+- The residual after forcing the reference route and the source of the layer-7 input drift.
 - The other 85 top-1 disagreements.
 - The separate, unlocalized maximum |Δlogprob| position with magnitude 0.4203434. Position 18383 is worst by reference margin, **not** by |Δlogprob|.
 - Full-model, generation, tool-call and cross-host behavior.

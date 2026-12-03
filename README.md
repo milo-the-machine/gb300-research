@@ -43,11 +43,17 @@ A failed gate stays failed even when its cause is understood. Thresholds are fix
 
 ## Contents
 
+- [`docs/RESEARCH-INDEX.md`](docs/RESEARCH-INDEX.md) — the full research map and public receipts.
 - [`docs/methods/determinism.md`](docs/methods/determinism.md) — reference and control design.
 - [`docs/methods/route-margin.md`](docs/methods/route-margin.md) — near-tie-aware MoE validation.
-- [`docs/case-studies/kimi-k31-near-tie.md`](docs/case-studies/kimi-k31-near-tie.md) — measured K3.1-Pro failure and localization.
+- [`docs/methods/benchmarking.md`](docs/methods/benchmarking.md) — paired tests and batching floors.
+- [`docs/methods/expert-slicing.md`](docs/methods/expert-slicing.md) — slicing, scale layout and SiTU checks.
+- [`docs/methods/expert-transport.md`](docs/methods/expert-transport.md) — scoped transport evidence.
+- [`docs/case-studies/`](docs/case-studies/) — DSV4.1, GLM-5.3, Kimi-K3 and K3.1 measured findings.
 - [`tools/teacher_forced_metrics.py`](tools/teacher_forced_metrics.py) — chunked parity evaluator.
 - [`tools/route_margin.py`](tools/route_margin.py) — adjusted router-score and top-k analysis.
+
+Deployable serving configurations and schemas live in [J-M-Recipes/recipes](https://github.com/J-M-Recipes/recipes).
 
 Public narrative and current pod status: [Kimi-K3.1-Pro on one Station and eight Sparks](https://al-engr.com/kimi-k31-exact-pod-plan.html).
 
