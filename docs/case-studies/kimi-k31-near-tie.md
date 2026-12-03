@@ -74,6 +74,14 @@ The route flip explains most of the amplification, but the residual is unexplain
 
 Discrete steps occur at layers 2, 3 and 5, and the forced output/input ratio is 2.56. The second control's stop criteria are met. Layer 2 is the first meaningful divergence; the upstream numerical divergence is real and not merely a benign near-tie. The 65K rerun and generation remain held.
 
+## Layer-2 forced-input localization
+
+**Measured:** with the exact reference layer-2 input forced at position 18383, the pilot's pre-attention norm is exactly identical (abs 0, rel 0). The post-attention norm differs by abs `0.00022682` / rel `3.626e-5`, and the final hidden state differs by abs `0.00025270` / rel `6.8055e-5`, matching the original layer-2 divergence. The layer-2 route is unchanged by forcing.
+
+The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Kernel versus carried state versus residual/norm remains unresolved. Layer 1 is also KDA and remains at the fp32 floor, so a generic KDA-kernel bug is unlikely. A three-layer reference capture is adding the missing attention-output and MoE-output taps.
+
+**Measured five-tap result:** the three-layer reference hidden is byte-identical to the eight-layer reference hidden. With exact forced input, attention output differs by abs `0.000244616` / rel `0.000109708`; nrm_mlp by abs `0.000226822` / rel `3.626e-5`; MoE output by abs `5.492e-5` / rel `5.752e-5`; final hidden by abs `0.000252695` / rel `6.8055e-5`. **Attention output is the first divergent operation.** MoE receives an already-different input. Kernel versus carried KDA state remains unresolved.
+
 ## Interpretation and open items
 
 The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
