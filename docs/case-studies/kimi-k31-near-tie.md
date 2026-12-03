@@ -84,6 +84,8 @@ The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Ker
 
 **Root cause:** the state transplant is byte-identical and CPU/GPU dense is ruled out. Disabling the reference's KDA `by_step` optimization makes it match the pilot: attention rel `4.58e-7`, nrm_mlp rel `2.00e-7`, MoE output rel `4.54e-7`. The normal by_step reference differs at attention rel `0.000109698`. **The KDA by_step optimization is the divergence.** A 65K per-token reference rerun is under review.
 
+**4K multi-boundary rung:** the per-token reference passes the original TF-2 thresholds against the unchanged pilot: top-1 `0.99951171875`, two disagreements with maximum margin `0.0007781982`, mean |Δlogprob| `0.000286953`, maximum `0.001407623`, mean KL `8.63e-8`, p99.9 `4.54e-6`. The 65K per-token reference is running; the original by_step 65K failure remains on record.
+
 ## Interpretation and open items
 
 The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
