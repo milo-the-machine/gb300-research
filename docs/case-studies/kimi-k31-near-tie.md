@@ -57,6 +57,23 @@ The adjusted gap, `sigmoid(755)+bias(755) − sigmoid(860)−bias(860)`, was app
 
 The route flip explains most of the amplification, but the residual is unexplained. A per-layer drift profile is the next control; the 65K rerun and generation remain held.
 
+## Per-layer profile — second control STOP
+
+**Measured:** the completed reference/pilot profile at position 18383 is not smooth:
+
+| Layer | rel_l2 |
+|---|---:|
+| 0 | 2.20e-7 |
+| 1 | 3.29e-7 |
+| 2 | 6.81e-5 |
+| 3 | 0.00033205 |
+| 4 | 0.00048544 |
+| 5 | 0.00102595 |
+| 6 | 0.00012954 |
+| 7 forced | 0.00033220 |
+
+Discrete steps occur at layers 2, 3 and 5, and the forced output/input ratio is 2.56. The second control's stop criteria are met. Layer 2 is the first meaningful divergence; the upstream numerical divergence is real and not merely a benign near-tie. The 65K rerun and generation remain held.
+
 ## Interpretation and open items
 
 The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
