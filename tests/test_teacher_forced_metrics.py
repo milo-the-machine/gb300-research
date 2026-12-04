@@ -50,6 +50,11 @@ class TeacherForcedMetricsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate(ref, ref.copy(), np.array([0]))
 
+    def test_allows_longer_target_file(self):
+        ref = np.array([[2.0, 1.0, 0.0]], dtype=np.float32)
+        got = evaluate(ref, ref.copy(), np.array([0, 1, 2]))
+        self.assertEqual(got["rows"], 1)
+
     def test_rejects_bad_target(self):
         with self.assertRaises(ValueError):
             evaluate(np.zeros((1, 3)), np.zeros((1, 3)), np.array([4]))

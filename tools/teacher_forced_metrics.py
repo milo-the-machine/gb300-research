@@ -42,8 +42,9 @@ def evaluate(reference, pilot, targets, chunk=64):
     if reference.shape != pilot.shape:
         raise ValueError(f"shape mismatch: {reference.shape} vs {pilot.shape}")
     rows, vocab = reference.shape
-    if len(targets) != rows:
-        raise ValueError(f"targets has {len(targets)} rows, expected {rows}")
+    if len(targets) < rows:
+        raise ValueError(f"targets has {len(targets)} rows, need at least {rows}")
+    targets = targets[:rows]
     top1 = 0
     margins = []
     deltas = []
