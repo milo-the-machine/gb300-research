@@ -90,6 +90,8 @@ The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Ker
 
 **Bisection:** 4K passes; 8K, 16K and 32K all fail with the same max |Δlogprob| `0.193214`. The first failure is between 4K and 8K, consistent with position 4509. The 4K reference self-repeat is byte-identical.
 
+**4509 localization:** the traced pilot reproduces the spike exactly. Layers 0–3 are at the floor; layer 7 reaches rel_l2 `0.0432097`. Only slot 16 changes, **376 → 545**; reference 376 is rank 16 and 545 rank 17, with adjusted margin `9.68575e-7`. Forcing 376 collapses layer-7 rel_l2 to `0.000791588` and final Δlogprob to `0.000136375`. The spike survives chunk 128 unchanged. Layers 4–6 routes match exactly; the layer-5 numerical jump is being tapped separately.
+
 ## Interpretation and open items
 
 The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
