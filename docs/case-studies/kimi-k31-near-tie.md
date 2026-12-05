@@ -96,6 +96,8 @@ The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Ker
 
 **Scoped 4K recipe evidence:** reference chunk-order control has zero flips and max |Δlogprob| `2.233e-5`. Eight short frozen prompts ×64 greedy tokens plus two 3,800-token prompts ×64 and one 100-token prompt ×1,024 are **11/11 token-identical** to the reference. Pilot self-repeat is 8/8 token- and per-step-logit-identical. Over-cap requests fail closed. **The exact-top-of-window case fails:** 3,800+296 diverges at generated token 212 (logit row 4011), with reference/pilot margins `0.000298977` / `0.000382423`. Reference repeat is exact. Teacher-forced replay shows a flat mean absolute logit difference around `0.00029` across the full window, with no step or ramp. This is systematic numeric difference plus a near-tie, not position dependence; no lower cap is justified and the 4K recipe is not clean.
 
+**TF32 root cause:** the PyTorch container had CUDA TF32 enabled and matmul precision `high`. At position 0, all layer hidden states match around `1e-7`, while the GPU lm_head causes the logit offset. TF32 off + `highest` reduces head error to `5.188e-7` mean and passes the full 296-token topwindow case. CPU-head control also passes. Original failing-set validation and TF32-on reproduction are still required.
+
 ## Interpretation and open items
 
 At 4509, the last-slot near-tie is a demonstrated proximate cause and the all-history patch localizes the source to layer-0–5 outputs over the history. Layers 6 and later are not the source on this input. Whether the upstream error is benign noise or a defect remains unproven, and this single-position mechanism must not be generalized to every failure without population evidence.
