@@ -92,9 +92,11 @@ The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Ker
 
 **4509 localization:** the traced pilot reproduces the spike exactly. Layers 0–3 are at the floor; layer 7 reaches rel_l2 `0.0432097`. Only slot 16 changes, **376 → 545**; reference 376 is rank 16 and 545 rank 17, with adjusted margin `9.68575e-7`. Forcing 376 collapses layer-7 rel_l2 to `0.000791588` and final Δlogprob to `0.000136375`. The spike survives chunk 128 unchanged. Layers 4–6 routes match exactly; layer-5 taps show the numerical jump in attention (`nrm_attn` `4.207e-6`, `nrm_mlp` `0.000672654`, hidden `0.000796989`). Restoring post-layer-5 hidden alone does not restore route 376, but restoring post-layer-6 hidden gives a bit-exact layer-7 input, restores route 376 and reduces final Δlogprob to `0.000271797`. With exact current-position input at layer 6, `nrm_attn` is bit-exact but `nrm_mlp` is `0.000683604`; because only that position was patched, intrinsic layer-6 kernel difference versus drifted earlier-position K/V remains unresolved. Localization stopped per review budget.
 
+**All-history resolution:** injecting reference post-layer-5 hidden at every position through 4509 collapses layer-6 `nrm_mlp` rel_l2 to `5.556e-7`, restores route 376 and reduces final Δlogprob to `9.441e-5`. The scoped mechanism is upstream context/KV numerical drift amplified by a last-slot near-tie, not an intrinsic layer-6 kernel defect. This is one position, not a population rate; 65K TF-2 still fails.
+
 ## Interpretation and open items
 
-The last-slot near-tie is **consistent with** a drift-induced selection change. It is not yet a completed causal proof, and “benign” remains a hypothesis. The source of the upstream arithmetic drift is also unresolved; identical routes in layers 1–6 do not explain it.
+At 4509, the last-slot near-tie is a demonstrated proximate cause and the all-history patch establishes upstream context/KV drift rather than an intrinsic layer-6 kernel defect. “Benign” remains unproven, and this single-position mechanism must not be generalized to every failure without population evidence.
 
 **Open:**
 
