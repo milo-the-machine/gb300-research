@@ -94,7 +94,7 @@ The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Ker
 
 **All-history resolution:** injecting reference post-layer-5 hidden at every position through 4509 collapses layer-6 `nrm_mlp` rel_l2 to `5.556e-7`, restores route 376 and reduces final Δlogprob to `9.441e-5`. The error originates in layer-0–5 outputs over the history; layers 6 and later are not the source on this input. Whether the upstream error is benign numerical noise or a defect is unresolved. This is one position, not a population rate; 65K TF-2 still fails.
 
-**Scoped 4K recipe evidence:** reference chunk-order control has zero flips and max |Δlogprob| `2.233e-5`. Eight short frozen prompts ×64 greedy tokens plus two 3,800-token prompts ×64 and one 100-token prompt ×1,024 are **11/11 token-identical** to the reference. Pilot self-repeat is 8/8 token- and per-step-logit-identical. Over-cap requests fail closed. Single-stream research runtime only; performance and operational gates remain scoped separately.
+**Scoped 4K recipe evidence:** reference chunk-order control has zero flips and max |Δlogprob| `2.233e-5`. Eight short frozen prompts ×64 greedy tokens plus two 3,800-token prompts ×64 and one 100-token prompt ×1,024 are **11/11 token-identical** to the reference. Pilot self-repeat is 8/8 token- and per-step-logit-identical. Over-cap requests fail closed. **The exact-top-of-window case fails:** 3,800+296 diverges at generated token 212 (absolute 4012), margin `0.0003824234`. The 4K recipe is not clean; no passing 4K publication claim.
 
 ## Interpretation and open items
 
