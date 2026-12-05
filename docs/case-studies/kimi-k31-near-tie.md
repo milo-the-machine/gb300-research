@@ -98,6 +98,8 @@ The origin is localized to the **layer-2 attention sublayer path, pre-MoE**. Ker
 
 **TF32 root cause:** the PyTorch container had CUDA TF32 enabled and matmul precision `high`. At position 0, all layer hidden states match around `1e-7`, while the GPU lm_head causes the logit offset. TF32 off + `highest` reduces head error to `5.188e-7` mean and passes the full 296-token topwindow case. CPU-head control also passes. TF32-on reproduces the original token-212 divergence. The 4K prefix now has zero flips and max |Δlogprob| `2.670e-5`. **8K still fails** with max |Δlogprob| `0.192974` at the sparse 4509 spike; that residual is a separate long-context bug.
 
+**Experimental 4K recipe:** the drop-1024 control has zero flips; original 4509 content at 3485 has Δlogprob `2.861e-6`. Cancel recovery is exact after a SIGPIPE fix, and clean-directory reproduction matches tokens and per-step logits. See [the scoped recipe](../recipes/kimi-k31-4k-experimental.md).
+
 ## Interpretation and open items
 
 At 4509, the last-slot near-tie is a demonstrated proximate cause and the all-history patch localizes the source to layer-0–5 outputs over the history. Layers 6 and later are not the source on this input. Whether the upstream error is benign noise or a defect remains unproven, and this single-position mechanism must not be generalized to every failure without population evidence.
