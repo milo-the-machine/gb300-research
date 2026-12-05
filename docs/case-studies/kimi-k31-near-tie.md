@@ -1,6 +1,6 @@
 # Case study: Kimi K3.1-Pro last-slot near-tie
 
-**Status:** measured eight-layer pilot; **TF-2 fails as written**. Production remains blocked.
+**Status:** shelved. The experimental 4K Spark pilot is documented, but the combined GB300 + RTX PRO 6000 + Spark recipe effort is shelved. The pilot was not the full hardware target; the 8K residual remains open.
 
 ## Scope and provenance
 
